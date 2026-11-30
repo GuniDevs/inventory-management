@@ -7,6 +7,7 @@ namespace inventory {
 
 // stock receive <sku> <quantity>
 // stock low
+// stock reorder
 // stock value
 class StockController : public Controller {
 public:
