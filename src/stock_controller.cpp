@@ -5,7 +5,7 @@
 namespace inventory {
 
 std::string StockController::usage() const {
-    return "stock receive <sku> <quantity> | stock low | stock value";
+    return "stock receive <sku> <quantity> | stock low | stock reorder | stock value";
 }
 
 Result StockController::handle(const std::vector<std::string>& args) {
@@ -35,6 +35,22 @@ Result StockController::handle(const std::vector<std::string>& args) {
             text += product.sku + "  qty " + std::to_string(product.quantity) + " (reorder at " +
                     std::to_string(product.reorder_level) + ")\n";
         }
+        return {true, text};
+    }
+
+    if (action == "reorder") {
+        const std::vector<ReorderLine> plan = service_.reorder_plan();
+        if (plan.empty()) {
+            return {true, "nothing to reorder"};
+        }
+        std::string text;
+        std::int64_t total = 0;
+        for (const ReorderLine& line : plan) {
+            text += line.sku + "  order " + std::to_string(line.suggested) + " (have " +
+                    std::to_string(line.quantity) + ", cost " + format_money(line.cost_cents) + ")\n";
+            total += line.cost_cents;
+        }
+        text += "total: " + format_money(total);
         return {true, text};
     }
 

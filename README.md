@@ -32,6 +32,7 @@ product list
 product show <sku>
 stock receive <sku> <quantity>
 stock low
+stock reorder
 stock value
 order create <sku:quantity> [<sku:quantity> ...]
 order fulfill <id>

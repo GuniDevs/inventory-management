@@ -46,6 +46,19 @@ std::vector<Product> InventoryService::low_stock() const {
     return low;
 }
 
+std::vector<ReorderLine> InventoryService::reorder_plan() const {
+    std::vector<ReorderLine> plan;
+    for (const Product& product : low_stock()) {
+        const std::int64_t target = 2 * static_cast<std::int64_t>(product.reorder_level);
+        const std::int64_t suggested = target - product.quantity;
+        if (suggested <= 0) {
+            continue;  // reorder level 0: nothing to aim for
+        }
+        plan.push_back({product.sku, product.quantity, suggested, suggested * product.price_cents});
+    }
+    return plan;
+}
+
 std::int64_t InventoryService::stock_value_cents() const {
     std::int64_t total = 0;
     for (const Product& product : products_.all()) {

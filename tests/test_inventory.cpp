@@ -108,6 +108,31 @@ static void test_orders() {
     CHECK(!shop.service.fulfill_order(99).ok);
 }
 
+static void test_reorder() {
+    Shop shop;
+    CHECK(shop.service.reorder_plan().empty());  // no products
+
+    shop.service.add_product("A-1", "Widget", 2, 3, 1000);  // low: order 6 - 2 = 4, cost 40.00
+    shop.service.add_product("B-1", "Gadget", 50, 10, 250);  // not low
+    shop.service.add_product("C-1", "Bolt", 0, 5, 250);      // low: order 10, cost 25.00
+    shop.service.add_product("D-1", "Sample", 0, 0, 100);    // reorder level 0: never suggested
+
+    const std::vector<ReorderLine> plan = shop.service.reorder_plan();
+    CHECK(plan.size() == 2);
+    CHECK(plan[0].sku == "A-1" && plan[0].quantity == 2 && plan[0].suggested == 4 && plan[0].cost_cents == 4000);
+    CHECK(plan[1].sku == "C-1" && plan[1].suggested == 10 && plan[1].cost_cents == 2500);
+
+    Result shown = shop.router.dispatch("stock reorder");
+    CHECK(shown.ok);
+    CHECK(shown.message.find("A-1  order 4") != std::string::npos);
+    CHECK(shown.message.find("total: 65.00") != std::string::npos);
+    CHECK(shown.message.find("D-1") == std::string::npos);
+
+    CHECK(shop.service.receive_stock("A-1", 10).ok);
+    CHECK(shop.service.receive_stock("C-1", 10).ok);
+    CHECK(shop.router.dispatch("stock reorder").message == "nothing to reorder");
+}
+
 static void test_controllers() {
     Shop shop;
     CHECK(shop.router.dispatch("product add A-1 \"Blue Widget\" 10 3 1999").ok);
@@ -139,6 +164,7 @@ int main() {
     test_products();
     test_stock();
     test_orders();
+    test_reorder();
     test_controllers();
     if (failures == 0) {
         std::cout << "all tests passed\n";
