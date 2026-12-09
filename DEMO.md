@@ -4,6 +4,7 @@ This branch adds the same features as `feature/stock-adjustments-and-csv-exchang
 written badly on purpose so InfraOps has something to find. It builds and its tests pass. Never copy code from here.
 
 ## What InfraOps should show
+vcbcbnxc,z,,'z.
 
 | Check | Expected |
 | --- | --- |
