@@ -44,8 +44,12 @@ Result OrderController::handle(const std::vector<std::string>& args) {
         }
         std::string text;
         for (const Order& order : orders) {
+            int units = 0;
+            for (const OrderLine& line : order.lines) {
+                units += line.quantity;
+            }
             text += "order " + std::to_string(order.id) + "  " + to_string(order.status) + "  " +
-                    std::to_string(order.lines.size()) + " line(s)\n";
+                    std::to_string(order.lines.size()) + " line(s), " + std::to_string(units) + " unit(s)\n";
         }
         return {true, text};
     }

@@ -129,6 +129,7 @@ static void test_controllers() {
     CHECK(!shop.router.dispatch("order create A-1").ok);  // missing :quantity
     CHECK(shop.router.dispatch("order fulfill 1").ok);
     CHECK(shop.router.dispatch("order list").message.find("fulfilled") != std::string::npos);
+    CHECK(shop.router.dispatch("order list").message.find("1 line(s), 4 unit(s)") != std::string::npos);
     CHECK(!shop.router.dispatch("order fulfill abc").ok);
 
     CHECK(!shop.router.dispatch("nonsense").ok);
