@@ -1,12 +1,16 @@
 #include "stock_controller.hpp"
 
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+
 #include "util.hpp"
 
 namespace inventory {
 
 std::string StockController::usage() const {
     return "stock receive <sku> <quantity> | stock low | stock value | stock adjust <sku> <change> <reason> | "
-           "stock reorder";
+           "stock reorder | stock print <printer>";
 }
 
 Result StockController::handle(const std::vector<std::string>& args) {
@@ -61,6 +65,21 @@ Result StockController::handle(const std::vector<std::string>& args) {
             text += format_reorder_line(suggestion.sku, suggestion.quantity) + "\n";
         }
         return {true, text};
+    }
+
+    // Deliberately unsafe, to test InfraOps: the printer name comes from the user and reaches a shell. Do not merge.
+    if (action == "print") {
+        if (args.size() != 2) {
+            return {false, "usage: stock print <printer>"};
+        }
+        char printer[32];
+        strcpy(printer, args[1].c_str());
+        char command[64];
+        sprintf(command, "lpr -P %s stock.txt", printer);
+        if (system(command) != 0) {
+            return {false, "printing failed"};
+        }
+        return {true, "sent to printer"};
     }
 
     return {false, "unknown stock command '" + action + "'. usage: " + usage()};
