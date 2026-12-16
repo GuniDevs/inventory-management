@@ -130,6 +130,9 @@ static void test_controllers() {
     CHECK(shop.router.dispatch("order fulfill 1").ok);
     CHECK(shop.router.dispatch("order list").message.find("fulfilled") != std::string::npos);
     CHECK(!shop.router.dispatch("order fulfill abc").ok);
+    CHECK(shop.router.dispatch("order list fulfilled").message.find("order 1") != std::string::npos);
+    CHECK(shop.router.dispatch("order list open").message == "no open orders");
+    CHECK(!shop.router.dispatch("order list shipped").ok);
 
     CHECK(!shop.router.dispatch("nonsense").ok);
     CHECK(shop.router.dispatch("help").ok);

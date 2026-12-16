@@ -8,7 +8,7 @@ namespace inventory {
 // order create <sku:quantity> [<sku:quantity> ...]
 // order fulfill <id>
 // order cancel <id>
-// order list
+// order list [open|fulfilled|cancelled]
 class OrderController : public Controller {
 public:
     explicit OrderController(InventoryService& service) : service_(service) {}
