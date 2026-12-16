@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -41,5 +42,8 @@ struct Result {
 };
 
 std::string to_string(OrderStatus status);
+
+// The status named by the text to_string() gives, or nothing when the text names no status.
+std::optional<OrderStatus> parse_order_status(const std::string& text);
 
 }  // namespace inventory

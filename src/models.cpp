@@ -14,4 +14,13 @@ std::string to_string(OrderStatus status) {
     return "unknown";
 }
 
+std::optional<OrderStatus> parse_order_status(const std::string& text) {
+    for (OrderStatus status : {OrderStatus::Open, OrderStatus::Fulfilled, OrderStatus::Cancelled}) {
+        if (to_string(status) == text) {
+            return status;
+        }
+    }
+    return std::nullopt;
+}
+
 }  // namespace inventory

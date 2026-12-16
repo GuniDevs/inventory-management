@@ -43,7 +43,7 @@ stock value
 order create <sku:quantity> [<sku:quantity> ...]
 order fulfill <id>
 order cancel <id>
-order list
+order list [open|fulfilled|cancelled]
 help | quit
 ```
 

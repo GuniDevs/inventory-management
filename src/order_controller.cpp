@@ -7,7 +7,7 @@
 namespace inventory {
 
 std::string OrderController::usage() const {
-    return "order create <sku:quantity>... | order fulfill <id> | order cancel <id> | order list";
+    return "order create <sku:quantity>... | order fulfill <id> | order cancel <id> | order list [status]";
 }
 
 Result OrderController::handle(const std::vector<std::string>& args) {
@@ -38,14 +38,27 @@ Result OrderController::handle(const std::vector<std::string>& args) {
     }
 
     if (action == "list") {
+        std::optional<OrderStatus> wanted;
+        if (args.size() > 1) {
+            wanted = parse_order_status(args[1]);
+            if (args.size() > 2 || !wanted) {
+                return {false, "usage: order list [open|fulfilled|cancelled]"};
+            }
+        }
         const std::vector<Order> orders = service_.orders().all();
         if (orders.empty()) {
             return {true, "no orders yet"};
         }
         std::string text;
         for (const Order& order : orders) {
+            if (wanted && order.status != *wanted) {
+                continue;
+            }
             text += "order " + std::to_string(order.id) + "  " + to_string(order.status) + "  " +
                     std::to_string(order.lines.size()) + " line(s)\n";
+        }
+        if (text.empty()) {
+            return {true, "no " + to_string(*wanted) + " orders"};
         }
         return {true, text};
     }
