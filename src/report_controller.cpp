@@ -50,7 +50,7 @@ Result ReportController::handle(const std::vector<std::string>& args) {
         if (args.size() != 2) {
             return {false, "usage: report banner <title>"};
         }
-        printf(args[1].c_str());
+        printf("%s", args[1].c_str());
         printf("\n");
         return {true, ""};
     }
