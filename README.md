@@ -40,6 +40,7 @@ stock adjust <sku> <change> "<reason>"
 stock low
 stock reorder
 stock value
+order return <id> <sku:quantity>...   (fulfilled orders only; all or nothing)
 order create <sku:quantity> [<sku:quantity> ...]
 order fulfill <id>
 order cancel <id>

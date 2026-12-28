@@ -1,5 +1,9 @@
 #include "inventory_service.hpp"
 
+#include <algorithm>
+#include <limits>
+#include <map>
+
 #include "util.hpp"
 
 namespace inventory {
@@ -212,6 +216,68 @@ Result InventoryService::cancel_order(int order_id) {
     order->status = OrderStatus::Cancelled;
     orders_.update(*order);
     return {true, "cancelled order " + std::to_string(order_id)};
+}
+
+Result InventoryService::return_items(int order_id, const std::vector<std::pair<std::string, int>>& items) {
+    auto order = orders_.find(order_id);
+    if (!order) {
+        return {false, "unknown order " + std::to_string(order_id)};
+    }
+    if (order->status != OrderStatus::Fulfilled) {
+        return {false, "only fulfilled orders can be returned; order " + std::to_string(order_id) + " is " +
+                           to_string(order->status)};
+    }
+    if (items.empty()) {
+        return {false, "a return needs at least one item"};
+    }
+
+    // The same sku may be named twice, so add the quantities up before comparing them with the order.
+    std::map<std::string, std::int64_t> wanted;
+    for (const auto& item : items) {
+        if (item.second <= 0) {
+            return {false, "return quantities must be above zero"};
+        }
+        wanted[item.first] += item.second;
+    }
+
+    std::vector<Product> restocked;
+    for (const auto& [sku, quantity] : wanted) {
+        auto product = products_.find_by_sku(sku);
+        if (!product) {
+            return {false, "unknown sku " + sku};
+        }
+        std::int64_t outstanding = 0;
+        for (const OrderLine& line : order->lines) {
+            if (line.product_id == product->id) {
+                outstanding += line.quantity - line.returned;
+            }
+        }
+        if (quantity > outstanding) {
+            return {false, "order " + std::to_string(order_id) + " has only " + std::to_string(outstanding) +
+                               " of " + sku + " left to return"};
+        }
+        if (quantity > std::numeric_limits<int>::max() - product->quantity) {
+            return {false, "stock of " + sku + " would be too large"};
+        }
+        // An order may hold the same product on several lines: fill them in order.
+        std::int64_t left = quantity;
+        for (OrderLine& line : order->lines) {
+            if (line.product_id == product->id) {
+                const int taken = static_cast<int>(std::min<std::int64_t>(left, line.quantity - line.returned));
+                line.returned += taken;
+                left -= taken;
+            }
+        }
+        product->quantity += static_cast<int>(quantity);
+        restocked.push_back(*product);
+    }
+
+    // Nothing above has been stored yet; every item passed, so store them all.
+    for (const Product& product : restocked) {
+        products_.update(product);
+    }
+    orders_.update(*order);
+    return {true, "returned items from order " + std::to_string(order_id)};
 }
 
 }  // namespace inventory

@@ -208,11 +208,50 @@ static void test_catalog_controllers() {
     CHECK(shop.router.dispatch("stock reorder").ok);
 }
 
+static void test_returns() {
+    Shop shop;
+    shop.service.add_product("A-1", "Widget", 10, 1, 1000);
+    shop.service.add_product("B-1", "Gadget", 10, 1, 500);
+    shop.service.create_order({{"A-1", 2}, {"B-1", 3}, {"A-1", 3}});  // A-1 is on two lines: 5 in total
+
+    CHECK(!shop.service.return_items(1, {{"A-1", 1}}).ok);  // still open
+    CHECK(shop.service.fulfill_order(1).ok);
+
+    CHECK(!shop.service.return_items(99, {{"A-1", 1}}).ok);
+    CHECK(!shop.service.return_items(1, {}).ok);
+    CHECK(!shop.service.return_items(1, {{"A-1", 0}}).ok);
+    CHECK(!shop.service.return_items(1, {{"A-1", -2}}).ok);
+    CHECK(!shop.service.return_items(1, {{"A-1", 3}, {"A-1", 3}}).ok);  // 6 asked, 5 ordered
+
+    // One bad item changes nothing, not even the good one before it.
+    CHECK(!shop.service.return_items(1, {{"A-1", 1}, {"B-1", 4}}).ok);
+    CHECK(!shop.service.return_items(1, {{"A-1", 1}, {"zzz", 1}}).ok);
+    CHECK(shop.products.find_by_sku("A-1")->quantity == 5);
+    CHECK(shop.orders.find(1)->lines[0].returned == 0);
+
+    // A return that spans both A-1 lines.
+    CHECK(shop.service.return_items(1, {{"A-1", 4}}).ok);
+    CHECK(shop.products.find_by_sku("A-1")->quantity == 9);
+    CHECK(shop.orders.find(1)->lines[0].returned == 2);
+    CHECK(shop.orders.find(1)->lines[2].returned == 2);
+
+    // Returns add up: only one A-1 is left.
+    CHECK(!shop.service.return_items(1, {{"A-1", 2}}).ok);
+    CHECK(shop.router.dispatch("order return 1 A-1:1 B-1:3").ok);
+    CHECK(shop.products.find_by_sku("A-1")->quantity == 10);
+    CHECK(shop.products.find_by_sku("B-1")->quantity == 10);
+    CHECK(!shop.router.dispatch("order return 1 B-1:1").ok);
+    CHECK(!shop.router.dispatch("order return 1").ok);
+    CHECK(!shop.router.dispatch("order return x A-1:1").ok);
+    CHECK(!shop.router.dispatch("order return 1 A-1").ok);
+}
+
 int main() {
     test_util();
     test_products();
     test_stock();
     test_orders();
+    test_returns();
     test_controllers();
     test_adjust_stock();
     test_pricing();
