@@ -21,6 +21,7 @@ enum class OrderStatus { Open, Fulfilled, Cancelled };
 struct OrderLine {
     int product_id = 0;
     int quantity = 0;
+    int returned = 0;  // units sent back after the order was fulfilled
 };
 
 struct Order {

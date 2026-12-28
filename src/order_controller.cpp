@@ -5,9 +5,27 @@
 #include "util.hpp"
 
 namespace inventory {
+namespace {
+
+// Reads "<sku>:<quantity>" words from args[first] on. Returns a failed Result naming the first bad word.
+Result parse_lines(const std::vector<std::string>& args, std::size_t first,
+                   std::vector<std::pair<std::string, int>>& lines) {
+    for (std::size_t i = first; i < args.size(); i++) {
+        const std::size_t colon = args[i].rfind(':');
+        int quantity = 0;
+        if (colon == std::string::npos || colon == 0 || !parse_int(args[i].substr(colon + 1), quantity)) {
+            return {false, "each line must look like <sku>:<quantity>, got '" + args[i] + "'"};
+        }
+        lines.emplace_back(args[i].substr(0, colon), quantity);
+    }
+    return {true, ""};
+}
+
+}  // namespace
 
 std::string OrderController::usage() const {
-    return "order create <sku:quantity>... | order fulfill <id> | order cancel <id> | order list [status]";
+    return "order create <sku:quantity>... | order fulfill <id> | order cancel <id> | "
+           "order return <id> <sku:quantity>... | order list [status]";
 }
 
 Result OrderController::handle(const std::vector<std::string>& args) {
@@ -18,15 +36,18 @@ Result OrderController::handle(const std::vector<std::string>& args) {
 
     if (action == "create") {
         std::vector<std::pair<std::string, int>> lines;
-        for (std::size_t i = 1; i < args.size(); i++) {
-            const std::size_t colon = args[i].rfind(':');
-            int quantity = 0;
-            if (colon == std::string::npos || colon == 0 || !parse_int(args[i].substr(colon + 1), quantity)) {
-                return {false, "each line must look like <sku>:<quantity>, got '" + args[i] + "'"};
-            }
-            lines.emplace_back(args[i].substr(0, colon), quantity);
+        const Result parsed = parse_lines(args, 1, lines);
+        return parsed.ok ? service_.create_order(lines) : parsed;
+    }
+
+    if (action == "return") {
+        int id = 0;
+        if (args.size() < 3 || !parse_int(args[1], id)) {
+            return {false, "usage: order return <id> <sku:quantity>..."};
         }
-        return service_.create_order(lines);
+        std::vector<std::pair<std::string, int>> items;
+        const Result parsed = parse_lines(args, 2, items);
+        return parsed.ok ? service_.return_items(id, items) : parsed;
     }
 
     if (action == "fulfill" || action == "cancel") {

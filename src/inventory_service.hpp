@@ -37,6 +37,8 @@ public:
     Result create_order(const std::vector<std::pair<std::string, int>>& lines);
     Result fulfill_order(int order_id);
     Result cancel_order(int order_id);
+    // items: (sku, quantity) sent back from a fulfilled order. Everything is checked first: one bad item returns nothing.
+    Result return_items(int order_id, const std::vector<std::pair<std::string, int>>& items);
 
     const ProductRepository& products() const { return products_; }
     const OrderRepository& orders() const { return orders_; }
