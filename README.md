@@ -1,4 +1,4 @@
-# inventory-cpp
+# inventory-cpp-adding for test
 
 A small inventory management app in C++17. It has no outside libraries, so it builds on a clean machine with only a
 compiler and CMake.
