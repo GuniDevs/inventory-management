@@ -6,6 +6,7 @@
 #include "inventory_service.hpp"
 #include "order_controller.hpp"
 #include "product_controller.hpp"
+#include "report_controller.hpp"
 #include "repository.hpp"
 #include "router.hpp"
 #include "stock_controller.hpp"
@@ -21,6 +22,7 @@ int main() {
     router.add(std::make_unique<ProductController>(service));
     router.add(std::make_unique<StockController>(service));
     router.add(std::make_unique<OrderController>(service));
+    router.add(std::make_unique<ReportController>(service));
 
     std::cout << "inventory manager. type help for the commands, quit to leave.\n";
     std::string line;

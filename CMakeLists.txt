@@ -12,6 +12,7 @@ add_library(inventory_core
     src/product_controller.cpp
     src/stock_controller.cpp
     src/order_controller.cpp
+    src/report_controller.cpp
     src/router.cpp
     src/csv_io.cpp
     src/util.cpp)
