@@ -47,7 +47,7 @@ std::string label = "[" + product->sku + "] " + name + " x" + std::to_string(pro
         if (args.size() != 2) {
             return {false, "usage: report banner <title>"};
         }
-        printf(args[1].c_str());
+printf("%s", args[1].c_str());
         printf("\n");
         return {true, ""};
     }
