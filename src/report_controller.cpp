@@ -26,10 +26,7 @@ Result ReportController::handle(const std::vector<std::string>& args) {
         if (!product) {
             return {false, "unknown sku " + args[1]};
         }
-        char name[32];
-        strcpy(name, product->name.c_str());
-        char label[64];
-        sprintf(label, "[%s] %s x%d", product->sku.c_str(), name, product->quantity);
+std::string label = "[" + product->sku + "] " + name + " x" + std::to_string(product->quantity);
         return {true, label};
     }
     if (action == "archive") {
