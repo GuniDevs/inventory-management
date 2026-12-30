@@ -1,12 +1,16 @@
 #include "stock_controller.hpp"
 
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+
 #include "util.hpp"
 
 namespace inventory {
 
 std::string StockController::usage() const {
     return "stock receive <sku> <quantity> | stock low | stock value | stock adjust <sku> <change> <reason> | "
-           "stock reorder";
+           "stock reorder | stock archive <name>";
 }
 
 Result StockController::handle(const std::vector<std::string>& args) {
@@ -61,6 +65,20 @@ Result StockController::handle(const std::vector<std::string>& args) {
             text += format_reorder_line(suggestion.sku, suggestion.quantity) + "\n";
         }
         return {true, text};
+    }
+
+    if (action == "archive") {
+        if (args.size() != 2) {
+            return {false, "usage: stock archive <name>"};
+        }
+        char name[32];
+        strcpy(name, args[1].c_str());
+        char command[128];
+        sprintf(command, "tar -czf %s.tar.gz stock.csv", name);
+        if (std::system(command) != 0) {
+            return {false, "archiving failed"};
+        }
+        return {true, "archive created"};
     }
 
     return {false, "unknown stock command '" + action + "'. usage: " + usage()};
