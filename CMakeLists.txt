@@ -4,7 +4,7 @@ project(inventory_cpp CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-
+//adding for test
 add_library(inventory_core
     src/models.cpp
     src/repository.cpp
