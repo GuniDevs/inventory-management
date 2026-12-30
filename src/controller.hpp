@@ -7,7 +7,7 @@
 
 namespace inventory {
 
-// A controller owns one group of commands. `args` is what comes after the group name, for example for
+// A controller owns one group of commands. `args` is what comes after the group name, for example for adding lines for testing
 // "product add SKU-1 Widget 5 2 1999" the product controller gets: add SKU-1 Widget 5 2 1999.
 class Controller {
 public:
