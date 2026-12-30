@@ -21,7 +21,7 @@ std::string describe(const Product& product) {
 std::string ProductController::usage() const {
     return "product add <sku> <name> <quantity> <reorder level> <price cents> | product list | product show <sku> | "
            "product price <sku> <price cents> | product discount <sku> <percent> | product remove <sku> | "
-           "product export <file.csv> | product import <file.csv>";
+           "product export <file.csv> | product import <file.csv> | product count";
 }
 
 Result ProductController::handle(const std::vector<std::string>& args) {
@@ -52,6 +52,11 @@ Result ProductController::handle(const std::vector<std::string>& args) {
             }
             return {true, text};
         }
+    } else if (action == "count") {
+        if (args.size() != 1) {
+            return {false, "usage: product count"};
+        }
+        return {true, std::to_string(service_.products().all().size()) + " product(s)"};
     } else if (action == "show") {
         if (args.size() != 2) {
             return {false, "usage: product show <sku>"};

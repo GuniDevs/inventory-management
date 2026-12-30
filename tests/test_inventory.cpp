@@ -208,6 +208,14 @@ static void test_catalog_controllers() {
     CHECK(shop.router.dispatch("stock reorder").ok);
 }
 
+static void test_product_count() {
+    Shop shop;
+    CHECK(shop.router.dispatch("product count").message == "0 product(s)");
+    CHECK(shop.router.dispatch("product add A-1 Widget 2 3 1999").ok);
+    CHECK(shop.router.dispatch("product count").message == "1 product(s)");
+    CHECK(!shop.router.dispatch("product count extra").ok);
+}
+
 int main() {
     test_util();
     test_products();
@@ -220,6 +228,7 @@ int main() {
     test_reorder_suggestions();
     test_csv();
     test_catalog_controllers();
+    test_product_count();
     if (failures == 0) {
         std::cout << "all tests passed\n";
         return 0;
